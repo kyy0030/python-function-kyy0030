@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 파이썬 함수 교실 (Python Function Classroom)
 
-## Getting Started
+파이썬 입문자가 함수의 개념(`def`), 호출, 매개변수, 반환값(`return`)을 쉽게 이해하고 5문항 퀴즈와 브라우저 내장 실습으로 학습할 수 있는 Next.js 교육용 웹앱입니다.
 
-First, run the development server:
+---
+
+## 주요 기능
+
+- **3단계 학습 흐름**: `01 개념 학습` → `02 실력 확인` → `03 학습 완료` 단계로 학습 진행 상태를 한눈에 확인할 수 있습니다.
+- **초보자 맞춤 5단계 개념 카드**: 자판기 버튼 비유와 어두운 배경의 고정폭 코드 박스로 ① 함수란?, ② 함수 정의, ③ 함수 호출, ④ 매개변수, ⑤ 반환값을 차근차근 설명합니다.
+- **브라우저 내장 코드 실행 & 실습 놀이터**: 외부 유료 API 없이 내장 인터프리터로 예제 코드를 실행하고 함수 호출 흐름(Call Trace)을 확인할 수 있습니다.
+- **서버 API 자동 채점 5문항 퀴즈**:
+  - 이름·학번 입력 후 A/B/C 객관식 5문항(문항당 20점, 총 100점)에 응시합니다.
+  - 정답표와 채점 로직은 서버 API(`/api/submit`)에만 위치하며, 채점 후 문항별 맞춤 피드백과 점수대별 종합 피드백을 제공합니다.
+  - `[다시 풀기]`를 누르기 전까지 응시 결과가 유지됩니다.
+- **Google Sheets 결과 저장 연동**: 채점 완료 시 서버에서 Google Apps Script 웹 앱으로 응시 결과를 자동 전송합니다(연결 실패 시에도 채점 결과는 정상 표시).
+
+---
+
+## 로컬 실행 방법
+
+1. **저장소 복제 및 이동**
+
+```bash
+git clone <저장소_URL>
+cd pythonqa
+```
+
+2. **의존성 설치**
+
+```bash
+npm install
+```
+
+3. **환경변수 설정** (Google Sheets 연동을 사용하는 경우)
+
+프로젝트 루트에 `.env.local` 파일을 만들고 아래 환경변수를 설정합니다.
+
+| 환경변수 이름 | 설명 |
+| --- | --- |
+| `SHEET_URL` | Google Apps Script 웹 앱 배포 URL |
+| `SHEET_TOKEN` | Google Apps Script의 스크립트 속성(`SHEET_TOKEN`)과 일치하는 서버 인증 토큰 |
+
+> `.env.local` 파일은 `.gitignore`에 의해 Git 추적에서 제외되며, 두 변수는 서버 API(`app/api/submit/route.js`)에서만 읽히고 브라우저로 노출되지 않습니다.
+
+4. **개발 서버 실행**
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+브라우저에서 [http://localhost:3000](http://localhost:3000)으로 접속해 확인할 수 있습니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 프로덕션 빌드
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run build
+npm run start
+```
