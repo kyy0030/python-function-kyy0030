@@ -76,6 +76,7 @@ const ANSWER_KEY = [
 
 const POINTS_PER_QUESTION = 20;
 const MAX_FIELD_LENGTH = 50;
+const MAX_COMMENT_LENGTH = 500;
 
 function isValidChoice(value) {
   return value === "A" || value === "B" || value === "C";
@@ -91,6 +92,9 @@ function getOverallFeedback(score) {
   if (score >= 60) {
     return "좋은 출발이에요! 틀린 문제를 다시 살펴보면 더 잘할 수 있어요.";
   }
+  if (score === 0) {
+    return "끝까지 5문제를 모두 풀어 완주한 노력이 정말 멋져요! 개념 설명을 천천히 다시 읽고 도전해 보세요.";
+  }
   return "도전한 것만으로도 좋아요! 개념 설명을 다시 읽고 도전해 보세요.";
 }
 
@@ -101,9 +105,12 @@ function pickOne(options) {
 async function sendToGoogleSheet({
   studentName,
   studentId,
-  answers,
+  studentDepartment,
+  questionResults,
   correctCount,
   score,
+  evaluationComment1,
+  evaluationComment2,
 }) {
   const sheetUrl = process.env.SHEET_URL;
   const sheetToken = process.env.SHEET_TOKEN;
@@ -130,9 +137,12 @@ async function sendToGoogleSheet({
       body: JSON.stringify({
         studentName,
         studentId,
-        answers,
+        studentDepartment,
+        questionResults,
         correctCount,
         score,
+        evaluationComment1,
+        evaluationComment2,
         token: sheetToken,
       }),
       redirect: "follow",
@@ -172,20 +182,25 @@ export async function POST(request) {
     typeof body.studentName === "string" ? body.studentName.trim() : "";
   const trimmedId =
     typeof body.studentId === "string" ? body.studentId.trim() : "";
+  const trimmedDepartment =
+    typeof body.studentDepartment === "string"
+      ? body.studentDepartment.trim()
+      : "";
 
-  if (!trimmedName || !trimmedId) {
+  if (!trimmedName || !trimmedId || !trimmedDepartment) {
     return Response.json(
-      { error: "이름과 학번을 모두 입력해 주세요." },
+      { error: "이름, 학번, 학과를 모두 입력해 주세요." },
       { status: 400 }
     );
   }
 
   if (
     trimmedName.length > MAX_FIELD_LENGTH ||
-    trimmedId.length > MAX_FIELD_LENGTH
+    trimmedId.length > MAX_FIELD_LENGTH ||
+    trimmedDepartment.length > MAX_FIELD_LENGTH
   ) {
     return Response.json(
-      { error: "이름과 학번은 50자 이하로 입력해 주세요." },
+      { error: "이름, 학번, 학과는 각각 50자 이하로 입력해 주세요." },
       { status: 400 }
     );
   }
@@ -210,9 +225,28 @@ export async function POST(request) {
     }
   }
 
-  // Always calculate score & correctCount exclusively on the server
+  const trimmedComment1 =
+    typeof body.evaluationComment1 === "string"
+      ? body.evaluationComment1.trim()
+      : "";
+  const trimmedComment2 =
+    typeof body.evaluationComment2 === "string"
+      ? body.evaluationComment2.trim()
+      : "";
+
+  if (
+    trimmedComment1.length > MAX_COMMENT_LENGTH ||
+    trimmedComment2.length > MAX_COMMENT_LENGTH
+  ) {
+    return Response.json(
+      { error: "웹앱 학습 후기는 각 500자 이하로 작성해 주세요." },
+      { status: 400 }
+    );
+  }
+
+  // Always calculate questionResults, correctCount, and score exclusively on the server
   const results = [];
-  let totalScore = 0;
+  const questionResults = [];
   let correctCount = 0;
 
   for (let i = 0; i < ANSWER_KEY.length; i++) {
@@ -222,8 +256,10 @@ export async function POST(request) {
     const earnedPoints = isCorrect ? POINTS_PER_QUESTION : 0;
 
     if (isCorrect) {
-      totalScore += POINTS_PER_QUESTION;
       correctCount += 1;
+      questionResults.push("O");
+    } else {
+      questionResults.push("X");
     }
 
     const feedback = isCorrect
@@ -243,19 +279,25 @@ export async function POST(request) {
 
   const totalQuestions = ANSWER_KEY.length;
   const wrongCount = totalQuestions - correctCount;
+  const totalScore = correctCount * POINTS_PER_QUESTION;
 
-  // Send graded result to Google Sheets Apps Script
+  // Send graded result & evaluation comments to Google Sheets Apps Script
   const saved = await sendToGoogleSheet({
     studentName: trimmedName,
     studentId: trimmedId,
-    answers: submittedAnswers,
+    studentDepartment: trimmedDepartment,
+    questionResults,
     correctCount,
     score: totalScore,
+    evaluationComment1: trimmedComment1,
+    evaluationComment2: trimmedComment2,
   });
 
   return Response.json({
     studentName: trimmedName,
     studentId: trimmedId,
+    studentDepartment: trimmedDepartment,
+    questionResults,
     totalScore,
     maxScore: totalQuestions * POINTS_PER_QUESTION,
     correctCount,

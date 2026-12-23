@@ -27,6 +27,8 @@ export interface GradedQuestionResult {
 export interface QuizGradeResponse {
   studentName: string;
   studentId: string;
+  studentDepartment: string;
+  questionResults: ("O" | "X")[];
   totalScore: number;
   maxScore: number;
   correctCount: number;

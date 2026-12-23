@@ -48,18 +48,18 @@ export default function PlaygroundView({
   return (
     <div className="space-y-6">
       {/* Intro & Presets */}
-      <div className="bg-white rounded-2xl border border-[#E5DFD2] p-5 sm:p-6 shadow-sm">
+      <div className="bg-white rounded-2xl border border-neutral-200 p-5 sm:p-6 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FBF4E2] text-[#8E6514] text-xs font-bold mb-2 border border-[#E7CE91]">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#304D73]/10 text-[#304D73] text-xs font-bold mb-2 border border-[#8D9CA6]/40">
               브라우저 내장 실행기 · 외부 API 없음
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#142447]">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#0D1526]">
               파이썬 함수 실습 놀이터
             </h2>
-            <p className="text-sm text-slate-600 mt-1">
+            <p className="text-sm text-neutral-600 mt-1">
               코드를 수정하고 실행 버튼을 눌러 결과와 함수 호출 흐름을 확인해 보세요. (단축키:{" "}
-              <kbd className="px-1.5 py-0.5 text-xs bg-[#F2EFE7] border border-[#D8D0C0] rounded font-mono">
+              <kbd className="px-1.5 py-0.5 text-xs bg-neutral-100 border border-neutral-300 rounded font-mono">
                 Ctrl + Enter
               </kbd>
               )
@@ -69,10 +69,10 @@ export default function PlaygroundView({
 
         {/* Preset Chips */}
         <div>
-          <div className="text-xs font-bold text-[#142447] mb-2">
+          <div className="text-xs font-bold text-[#0D1526] mb-2">
             추천 연습 예제 불러오기
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             {PLAYGROUND_PRESETS.map((preset) => {
               const isSelected = code.trim() === preset.code.trim();
               return (
@@ -82,14 +82,14 @@ export default function PlaygroundView({
                   onClick={() => handleSelectPreset(preset.code)}
                   className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
                     isSelected
-                      ? "bg-[#FBF4E2] border-[#C8962E] shadow-xs"
-                      : "bg-[#FAF8F3] border-[#E5DFD2] hover:border-[#142447]"
+                      ? "bg-[#304D73]/8 border-[#304D73] shadow-xs"
+                      : "bg-neutral-50 border-neutral-200 hover:border-[#8D9CA6]"
                   }`}
                 >
-                  <div className="text-xs font-bold text-[#142447] mb-0.5">
+                  <div className="text-xs font-bold text-[#0D1526] mb-0.5">
                     {preset.title}
                   </div>
-                  <div className="text-[11px] text-slate-600 line-clamp-1">
+                  <div className="text-[11px] text-neutral-600 line-clamp-1">
                     {preset.description}
                   </div>
                 </button>
@@ -102,15 +102,15 @@ export default function PlaygroundView({
       {/* Editor & Output Split Pane */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
         {/* Dark Code Editor */}
-        <div className="rounded-2xl overflow-hidden bg-[#0F172A] border border-[#24324D] shadow-md flex flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#162036] border-b border-[#24324D]">
+        <div className="rounded-2xl overflow-hidden bg-[#14161A] border border-neutral-800 shadow-sm flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#1C1F26] border-b border-neutral-800">
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-300/80" />
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-neutral-600" />
+                <span className="w-2.5 h-2.5 rounded-full bg-neutral-500" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#304D73]" />
               </div>
-              <span className="text-xs font-mono text-slate-300 ml-1">
+              <span className="text-xs font-mono text-neutral-300 ml-1">
                 main.py ({lineCount}줄)
               </span>
             </div>
@@ -119,14 +119,14 @@ export default function PlaygroundView({
               <button
                 type="button"
                 onClick={() => handleSelectPreset(PLAYGROUND_PRESETS[0].code)}
-                className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-700/60 transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               >
                 초기화
               </button>
               <button
                 type="button"
                 onClick={handleRun}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#C8962E] text-[#0F172A] text-xs sm:text-sm font-bold hover:bg-[#dfb046] transition-colors cursor-pointer shadow-sm"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#304D73] text-white text-xs sm:text-sm font-bold hover:bg-[#3B5E8C] transition-colors cursor-pointer shadow-xs"
               >
                 <span>▶</span>
                 <span>코드 실행하기</span>
@@ -138,7 +138,7 @@ export default function PlaygroundView({
             {/* Line Number Gutter */}
             <div
               aria-hidden="true"
-              className="select-none py-4 px-3 text-right font-mono text-xs leading-6 text-slate-500 bg-[#0B1221] border-r border-[#1E2B45]"
+              className="select-none py-4 px-3 text-right font-mono text-xs leading-6 text-neutral-600 bg-[#0F1115] border-r border-neutral-800"
             >
               {Array.from({ length: Math.max(lineCount, 12) }).map((_, i) => (
                 <div key={i}>{i + 1}</div>
@@ -152,7 +152,7 @@ export default function PlaygroundView({
               spellCheck={false}
               aria-label="파이썬 코드 입력창"
               placeholder="여기에 파이썬 함수 코드를 작성해 보세요..."
-              className="flex-1 w-full bg-[#0F172A] text-slate-100 font-mono text-[13px] sm:text-sm leading-6 p-4 resize-none focus:outline-none code-scroll"
+              className="flex-1 w-full bg-[#14161A] text-neutral-100 font-mono text-[13px] sm:text-sm leading-6 p-4 resize-none focus:outline-none code-scroll"
             />
           </div>
         </div>
@@ -160,15 +160,15 @@ export default function PlaygroundView({
         {/* Execution Output & Call Trace */}
         <div className="flex flex-col gap-5">
           {/* Output Console */}
-          <div className="rounded-2xl overflow-hidden bg-[#0F172A] border border-[#24324D] shadow-md flex-1 flex flex-col">
-            <div className="flex items-center justify-between px-4 py-3 bg-[#162036] border-b border-[#24324D]">
-              <span className="text-xs font-bold text-[#F5C451] tracking-wide">
+          <div className="rounded-2xl overflow-hidden bg-[#14161A] border border-neutral-800 shadow-sm flex-1 flex flex-col">
+            <div className="flex items-center justify-between px-4 py-3 bg-[#1C1F26] border-b border-neutral-800">
+              <span className="text-xs font-bold text-[#8D9CA6] tracking-wide">
                 실행 결과 (출력 콘솔)
               </span>
               <span
-                className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
                   result.success
-                    ? "bg-emerald-500/20 text-emerald-300"
+                    ? "bg-[#304D73]/40 text-white border border-[#8D9CA6]/40"
                     : "bg-rose-500/20 text-rose-300"
                 }`}
               >
@@ -178,7 +178,7 @@ export default function PlaygroundView({
 
             <div className="p-4 font-mono text-[13px] sm:text-sm leading-6 flex-1 min-h-[160px] code-scroll overflow-auto">
               {result.output.length > 0 && (
-                <pre className="text-emerald-300 whitespace-pre-wrap">
+                <pre className="text-[#F2F2F2] whitespace-pre-wrap">
                   {result.output.join("\n")}
                 </pre>
               )}
@@ -196,9 +196,9 @@ export default function PlaygroundView({
               )}
 
               {result.success && result.output.length === 0 && (
-                <p className="text-slate-400 text-xs sm:text-sm font-sans">
+                <p className="text-neutral-400 text-xs sm:text-sm font-sans">
                   실행이 완료되었어요. 화면에 표시하려면{" "}
-                  <code className="text-[#F5C451] font-mono">print()</code>를
+                  <code className="text-[#8FB0D9] font-mono">print()</code>를
                   사용해 보세요.
                 </p>
               )}
@@ -206,19 +206,19 @@ export default function PlaygroundView({
           </div>
 
           {/* Function Call Trace */}
-          <div className="rounded-2xl bg-white border border-[#E5DFD2] shadow-sm overflow-hidden">
-            <div className="px-4 py-3 bg-[#FAF8F3] border-b border-[#EAE4D7] flex items-center justify-between">
-              <span className="text-xs font-bold text-[#142447]">
+          <div className="rounded-2xl bg-white border border-neutral-200 shadow-xs overflow-hidden">
+            <div className="px-4 py-3 bg-neutral-50 border-b border-neutral-200 flex items-center justify-between">
+              <span className="text-xs font-bold text-[#0D1526]">
                 함수 호출 흐름 (Call Trace)
               </span>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-neutral-500">
                 총 {result.callTrace.length}회 호출
               </span>
             </div>
 
             <div className="p-4 max-h-52 overflow-y-auto space-y-2">
               {result.callTrace.length === 0 ? (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-neutral-500">
                   def로 정의한 함수를 호출하면 인자 전달과 return 값을 한눈에 볼 수
                   있어요.
                 </p>
@@ -227,13 +227,13 @@ export default function PlaygroundView({
                   <div
                     key={trace.id}
                     style={{ marginLeft: `${Math.min(trace.depth, 4) * 14}px` }}
-                    className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#FAF8F3] border border-[#E8E1D3] text-xs font-mono"
+                    className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-neutral-50 border border-neutral-200 text-xs font-mono"
                   >
-                    <div className="text-[#142447] font-semibold">
-                      <span className="text-[#9E7116] mr-1">→</span>
+                    <div className="text-[#0D1526] font-semibold">
+                      <span className="text-[#304D73] mr-1">→</span>
                       {trace.name}({trace.argsText})
                     </div>
-                    <div className="text-emerald-700 font-semibold">
+                    <div className="text-[#304D73] font-semibold">
                       return {trace.returnText}
                     </div>
                   </div>

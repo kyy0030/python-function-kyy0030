@@ -772,6 +772,26 @@ def final_bill(price, rate=15):
 print("20,000원 상품(15% 할인):", final_bill(20000))
 print("45,000원 상품(20% 할인):", final_bill(45000, 20))`,
   },
+  {
+    id: "preset-list-param",
+    title: "리스트를 매개변수로 사용하기",
+    description: "리스트 전체를 함수로 넘겨 합계를 구합니다.",
+    code: `def get_total(numbers):
+    return sum(numbers)
+
+scores = [10, 20, 30]
+print(get_total(scores))`,
+  },
+  {
+    id: "preset-dict-param",
+    title: "딕셔너리를 매개변수로 사용하기",
+    description: "딕셔너리에서 원하는 Key의 값을 조회해 반환합니다.",
+    code: `def get_score(student):
+    return student["score"]
+
+student_info = {"name": "민수", "score": 90}
+print(get_score(student_info))`,
+  },
 ];
 
 export const COMMON_ERRORS = [
@@ -820,6 +840,19 @@ print(val)`,
   },
 ];
 
+export interface ConceptFlowStep {
+  label: string;
+  caption: string;
+  tone?: "navy" | "gold" | "ivory" | "emerald";
+}
+
+export interface ConceptStructureEntry {
+  key: string;
+  value: string;
+  note?: string;
+  highlighted?: boolean;
+}
+
 export interface ConceptCard {
   id: string;
   badge: string;
@@ -829,6 +862,15 @@ export interface ConceptCard {
   analogyBox?: {
     title: string;
     description: string;
+  };
+  structureDiagram?: {
+    title: string;
+    variableName: string;
+    entries: ConceptStructureEntry[];
+  };
+  flowDiagram?: {
+    title: string;
+    steps: ConceptFlowStep[];
   };
   code?: string;
   expectedOutput?: string;
@@ -941,6 +983,160 @@ print(add(2, 3))`,
       {
         label: "실행 결과: 5",
         description: "add(2, 3)이 2 + 3의 결과인 5를 돌려주고, print(5)가 실행되어 화면에 5가 출력됩니다.",
+      },
+    ],
+  },
+  {
+    id: "concept-list-parameter",
+    badge: "⑥",
+    title: "리스트를 매개변수로 사용하기",
+    summary:
+      "리스트(List)는 여러 개의 값을 대괄호 [ ] 안에 순서대로 묶어 보관하는 자료형입니다. 점수가 여러 개일 때 하나씩 따로 넘기지 않고 scores = [10, 20, 30]처럼 리스트 하나에 담아 함수 매개변수로 통째로 전달하면, 함수 안에서 sum(numbers)로 모든 원소를 한꺼번에 더해 return으로 돌려줄 수 있습니다.",
+    analogyBox: {
+      title: "쉬운 비유: 여러 권의 책을 담은 책 바구니",
+      description:
+        "책을 한 권씩 따로 건네주는 대신, 책 바구니([10, 20, 30]) 하나에 담아서 통째로 넘기면 받는 쪽(numbers)에서 바구니 안의 모든 값을 한 번에 계산할 수 있습니다.",
+    },
+    flowDiagram: {
+      title: "리스트 값 전달과 반환 흐름 한눈에 보기",
+      steps: [
+        {
+          label: "리스트 [10, 20, 30]",
+          caption: "scores에 담긴 여러 값",
+          tone: "ivory",
+        },
+        {
+          label: "numbers 매개변수",
+          caption: "리스트 통째로 전달",
+          tone: "navy",
+        },
+        {
+          label: "sum(numbers)",
+          caption: "10 + 20 + 30 계산",
+          tone: "gold",
+        },
+        {
+          label: "return",
+          caption: "결과값 밖으로 반환",
+          tone: "navy",
+        },
+        {
+          label: "60",
+          caption: "print() 최종 출력",
+          tone: "emerald",
+        },
+      ],
+    },
+    code: `def get_total(numbers):
+    return sum(numbers)
+
+scores = [10, 20, 30]
+print(get_total(scores))`,
+    expectedOutput: "60",
+    runnable: true,
+    highlights: [
+      {
+        label: "scores = [10, 20, 30]",
+        description:
+          "대괄호 [ ]와 쉼표(,)를 사용해 여러 개의 숫자를 하나의 리스트에 담아 둡니다.",
+      },
+      {
+        label: "get_total(scores) → numbers",
+        description:
+          "호출할 때 리스트 변수 scores를 넘기면, 함수의 매개변수 numbers가 리스트 전체를 그대로 전달받습니다.",
+      },
+      {
+        label: "sum(numbers)",
+        description:
+          "함수 내부에서는 전달받은 리스트를 sum()에 넣어 모든 값(10+20+30)의 합계를 계산합니다.",
+      },
+      {
+        label: "return → 60",
+        description:
+          "계산된 합계 60이 return을 통해 호출한 자리로 돌려지고, print()가 화면에 60을 출력합니다.",
+      },
+    ],
+  },
+  {
+    id: "concept-dict-parameter",
+    badge: "⑦",
+    title: "딕셔너리를 매개변수로 사용하기",
+    summary:
+      '딕셔너리(Dictionary)는 중괄호 { } 안에 "이름표(Key): 값(Value)"을 짝지어 저장하는 자료형입니다. 학생 정보처럼 서로 성격이 다른 여러 데이터를 하나의 딕셔너리로 묶어 함수 매개변수로 전달하면, 함수 내부에서 student["score"]처럼 Key 이름으로 원하는 값만 콕 집어 꺼낸 뒤 return으로 반환할 수 있습니다.',
+    structureDiagram: {
+      title: "딕셔너리 Key-Value 구성",
+      variableName: "student_info",
+      entries: [
+        {
+          key: '"name"',
+          value: '"민수"',
+          note: "이름 Key에 연결된 Value",
+        },
+        {
+          key: '"score"',
+          value: "90",
+          note: 'student["score"]로 조회할 대상',
+          highlighted: true,
+        },
+      ],
+    },
+    flowDiagram: {
+      title: "딕셔너리 전달 및 Key 조회 과정",
+      steps: [
+        {
+          label: '딕셔너리 {"name": "민수", "score": 90}',
+          caption: "student_info 전달",
+          tone: "ivory",
+        },
+        {
+          label: "student 매개변수",
+          caption: "딕셔너리 전체 수신",
+          tone: "navy",
+        },
+        {
+          label: 'student["score"]',
+          caption: '"score" Key로 90 조회',
+          tone: "gold",
+        },
+        {
+          label: "return",
+          caption: "찾은 값 반환",
+          tone: "navy",
+        },
+        {
+          label: "90",
+          caption: "print() 최종 출력",
+          tone: "emerald",
+        },
+      ],
+    },
+    code: `def get_score(student):
+    return student["score"]
+
+student_info = {"name": "민수", "score": 90}
+print(get_score(student_info))`,
+    expectedOutput: "90",
+    runnable: true,
+    highlights: [
+      {
+        label: "Key와 Value의 관계",
+        description:
+          '사전의 단어(Key)를 찾으면 뜻(Value)이 나오듯, "name"에는 "민수", "score"에는 90이 짝지어져 있습니다.',
+      },
+      {
+        label: "get_score(student_info) → student",
+        description:
+          "딕셔너리 전체를 함수로 넘기면 매개변수 student가 Key-Value 묶음을 그대로 전달받습니다.",
+      },
+      {
+        label: 'student["score"]',
+        description:
+          '함수 안에서 대괄호 안에 Key 이름("score")을 적어 해당 Value인 90을 꺼내옵니다.',
+      },
+      {
+        label: "return → 90",
+        description:
+          "꺼내온 점수 90을 return으로 호출한 곳에 돌려주어 print()가 화면에 90을 출력합니다.",
       },
     ],
   },

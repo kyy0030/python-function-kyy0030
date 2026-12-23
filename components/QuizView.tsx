@@ -9,19 +9,30 @@ import {
 } from "@/lib/quizTypes";
 import CodeBox from "./CodeBox";
 
+const MAX_STUDENT_INFO_LENGTH = 50;
+const MAX_COMMENT_LENGTH = 500;
+
 interface QuizViewProps {
   questions: PublicQuizQuestion[];
   studentName: string;
   studentId: string;
+  studentDepartment: string;
   quizStarted: boolean;
   answers: Partial<Record<PublicQuizQuestion["id"], ChoiceKey>>;
+  evaluationComment1: string;
+  evaluationComment2: string;
   gradeResult: QuizGradeResponse | null;
-  onChangeStudentInfo: (name: string, studentId: string) => void;
+  onChangeStudentInfo: (
+    name: string,
+    studentId: string,
+    studentDepartment: string
+  ) => void;
   onStartQuiz: () => void;
   onSelectAnswer: (
     questionId: PublicQuizQuestion["id"],
     choice: ChoiceKey
   ) => void;
+  onChangeEvaluationComments: (comment1: string, comment2: string) => void;
   onSubmitSuccess: (result: QuizGradeResponse) => void;
   onResetQuiz: () => void;
   onEditStudentInfo: () => void;
@@ -32,12 +43,16 @@ export default function QuizView({
   questions,
   studentName,
   studentId,
+  studentDepartment,
   quizStarted,
   answers,
+  evaluationComment1,
+  evaluationComment2,
   gradeResult,
   onChangeStudentInfo,
   onStartQuiz,
   onSelectAnswer,
+  onChangeEvaluationComments,
   onSubmitSuccess,
   onResetQuiz,
   onEditStudentInfo,
@@ -51,12 +66,32 @@ export default function QuizView({
     (q) => answers[q.id] !== undefined
   ).length;
   const allAnswered = answeredCount === questions.length;
+  const trimmedComment1 = evaluationComment1.trim();
+  const trimmedComment2 = evaluationComment2.trim();
+  const commentsLengthValid =
+    trimmedComment1.length <= MAX_COMMENT_LENGTH &&
+    trimmedComment2.length <= MAX_COMMENT_LENGTH;
+  const canSubmit = allAnswered && commentsLengthValid;
   const maxScore = questions.reduce((sum, q) => sum + q.points, 0);
 
   const handleStartFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!studentName.trim() || !studentId.trim()) {
-      setInfoError("이름과 학번은 필수 입력 항목입니다. 모두 입력해 주세요.");
+    const tName = studentName.trim();
+    const tId = studentId.trim();
+    const tDept = studentDepartment.trim();
+
+    if (!tName || !tId || !tDept) {
+      setInfoError(
+        "이름, 학번, 학과는 모두 필수 입력 항목입니다. 모두 입력해 주세요."
+      );
+      return;
+    }
+    if (
+      tName.length > MAX_STUDENT_INFO_LENGTH ||
+      tId.length > MAX_STUDENT_INFO_LENGTH ||
+      tDept.length > MAX_STUDENT_INFO_LENGTH
+    ) {
+      setInfoError("이름, 학번, 학과는 각각 50자 이하로 입력해 주세요.");
       return;
     }
     setInfoError(null);
@@ -64,10 +99,27 @@ export default function QuizView({
   };
 
   const handleGradeSubmit = async () => {
+    const tName = studentName.trim();
+    const tId = studentId.trim();
+    const tDept = studentDepartment.trim();
+
+    if (!tName || !tId || !tDept) {
+      setSubmitError("이름, 학번, 학과를 모두 입력해 주세요.");
+      return;
+    }
+
     if (!allAnswered) {
       setSubmitError(
         `모든 문제에 답해야 제출할 수 있습니다. (현재 ${answeredCount}/${questions.length}문항 완료)`
       );
+      return;
+    }
+
+    if (
+      trimmedComment1.length > MAX_COMMENT_LENGTH ||
+      trimmedComment2.length > MAX_COMMENT_LENGTH
+    ) {
+      setSubmitError("웹앱 학습 후기는 각 500자 이하로 작성해 주세요.");
       return;
     }
 
@@ -80,9 +132,12 @@ export default function QuizView({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          studentName: studentName.trim(),
-          studentId: studentId.trim(),
+          studentName: tName,
+          studentId: tId,
+          studentDepartment: tDept,
           answers: orderedAnswers,
+          evaluationComment1: trimmedComment1,
+          evaluationComment2: trimmedComment2,
         }),
       });
 
@@ -94,7 +149,9 @@ export default function QuizView({
 
       onSubmitSuccess(data as QuizGradeResponse);
     } catch {
-      setSubmitError("서버와 통신하는 중 오류가 발생했습니다. 다시 시도해 주세요.");
+      setSubmitError(
+        "서버와 통신하는 중 오류가 발생했습니다. 다시 시도해 주세요."
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -109,25 +166,25 @@ export default function QuizView({
   return (
     <section id="quiz-section" className="scroll-mt-24 space-y-6">
       {/* Quiz Header Banner */}
-      <div className="bg-[#142447] text-white rounded-2xl p-6 sm:p-7 shadow-md border border-[#23396B]">
+      <div className="bg-[#0D1526] text-white rounded-2xl p-6 sm:p-7 shadow-sm border border-neutral-800">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span className="inline-block text-xs font-bold text-[#F5C451] uppercase tracking-wider mb-1.5">
+            <span className="inline-block text-xs font-bold text-[#8D9CA6] uppercase tracking-wider mb-1.5">
               STEP 02 · 실력 확인 퀴즈
             </span>
             <h2 className="text-xl sm:text-2xl font-bold">
               파이썬 함수 5문항 평가
             </h2>
-            <p className="text-sm text-slate-300 mt-1">
+            <p className="text-sm text-neutral-300 mt-1">
               문항당 20점, 총 {maxScore}점 만점입니다. 코드를 눈으로 읽고 알맞은
               답을 골라 보세요.
             </p>
           </div>
 
-          <div className="flex items-center gap-4 bg-[#0F1B36] px-5 py-3.5 rounded-xl border border-[#C8962E]/40">
+          <div className="flex items-center gap-4 bg-white/5 px-5 py-3.5 rounded-xl border border-[#8D9CA6]/30">
             <div>
-              <div className="text-[11px] text-slate-300">풀이 현황</div>
-              <div className="text-lg sm:text-xl font-bold text-[#F5C451]">
+              <div className="text-[11px] text-[#8D9CA6]">풀이 현황</div>
+              <div className="text-lg sm:text-xl font-bold text-white">
                 {answeredCount} / {questions.length}문항
               </div>
             </div>
@@ -135,8 +192,8 @@ export default function QuizView({
               <>
                 <div className="h-9 w-px bg-white/15" />
                 <div>
-                  <div className="text-[11px] text-slate-300">최종 점수</div>
-                  <div className="text-lg sm:text-xl font-bold text-emerald-300">
+                  <div className="text-[11px] text-[#8D9CA6]">최종 점수</div>
+                  <div className="text-lg sm:text-xl font-bold text-[#F2F2F2]">
                     {gradeResult.totalScore}점
                   </div>
                 </div>
@@ -148,15 +205,16 @@ export default function QuizView({
         {/* Progress Bar */}
         {quizStarted && (
           <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-200">
-              <span className="px-2.5 py-1 rounded-lg bg-[#0F1B36] border border-white/15 font-semibold text-[#F5C451]">
-                응시자: {studentName} ({studentId})
+            <div className="flex items-center gap-2 text-xs sm:text-sm text-neutral-200">
+              <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 font-semibold text-white">
+                응시자: {studentName} ({studentId}
+                {studentDepartment ? ` · ${studentDepartment}` : ""})
               </span>
               {!gradeResult && (
                 <button
                   type="button"
                   onClick={onEditStudentInfo}
-                  className="text-xs text-slate-300 underline hover:text-white cursor-pointer"
+                  className="text-xs text-[#8D9CA6] underline hover:text-white cursor-pointer"
                 >
                   정보 수정
                 </button>
@@ -164,12 +222,12 @@ export default function QuizView({
             </div>
 
             <div className="flex items-center gap-2.5 w-full sm:w-auto">
-              <span className="text-xs text-slate-300 shrink-0">
+              <span className="text-xs text-[#8D9CA6] shrink-0">
                 진행률 {Math.round((answeredCount / questions.length) * 100)}%
               </span>
-              <div className="flex-1 sm:w-36 h-2 bg-[#0F1B36] rounded-full overflow-hidden border border-white/10">
+              <div className="flex-1 sm:w-36 h-2 bg-neutral-700 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-[#C8962E] to-[#F5C451] transition-all duration-300"
+                  className="h-full bg-[#304D73] transition-all duration-300"
                   style={{
                     width: `${(answeredCount / questions.length) * 100}%`,
                   }}
@@ -180,65 +238,97 @@ export default function QuizView({
         )}
       </div>
 
-      {/* [1. 학생 정보 입력] Before starting quiz */}
+      {/* [학생 정보 입력] Before starting quiz */}
       {!quizStarted ? (
         <form
           onSubmit={handleStartFormSubmit}
           noValidate
-          className="bg-white rounded-2xl border-2 border-[#142447]/15 p-6 sm:p-8 shadow-sm space-y-5"
+          className="bg-white rounded-2xl border border-neutral-200 p-6 sm:p-8 shadow-xs space-y-5"
         >
           <div>
-            <span className="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-[#FBF4E2] text-[#8E6514] border border-[#E7CE91] mb-2">
+            <span className="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-[#304D73]/10 text-[#304D73] border border-[#8D9CA6]/40 mb-2">
               학생 정보 입력 (필수)
             </span>
-            <h3 className="text-lg sm:text-xl font-bold text-[#142447]">
-              퀴즈를 시작하기 전에 이름과 학번을 입력해 주세요
+            <h3 className="text-lg sm:text-xl font-bold text-[#0D1526]">
+              퀴즈를 시작하기 전에 이름, 학번, 학과를 입력해 주세요
             </h3>
-            <p className="text-sm text-slate-600 mt-1">
+            <p className="text-sm text-neutral-600 mt-1">
               입력하신 정보는 채점 결과표에 함께 표시됩니다.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label
                 htmlFor="student-name"
-                className="block text-sm font-bold text-[#142447] mb-1.5"
+                className="block text-sm font-bold text-[#0D1526] mb-1.5"
               >
-                이름 <span className="text-rose-600">*</span>
+                이름 <span className="text-[#304D73]">*</span>
               </label>
               <input
                 id="student-name"
                 type="text"
                 required
+                maxLength={MAX_STUDENT_INFO_LENGTH}
                 value={studentName}
                 onChange={(e) => {
-                  onChangeStudentInfo(e.target.value, studentId);
+                  onChangeStudentInfo(
+                    e.target.value,
+                    studentId,
+                    studentDepartment
+                  );
                   if (infoError) setInfoError(null);
                 }}
                 placeholder="예: 김민수"
-                className="w-full px-4 py-3 rounded-xl bg-[#FAF8F3] border border-[#D8D0C0] text-sm text-[#172033] placeholder:text-slate-400 focus:outline-none focus:border-[#142447] focus:ring-2 focus:ring-[#C8962E]/30"
+                className="w-full px-4 py-3 rounded-xl bg-neutral-50 border border-neutral-300 text-sm text-[#1A1A1A] placeholder:text-neutral-400 focus:outline-none focus:border-[#304D73] focus:ring-2 focus:ring-[#304D73]/20"
               />
             </div>
 
             <div>
               <label
                 htmlFor="student-id"
-                className="block text-sm font-bold text-[#142447] mb-1.5"
+                className="block text-sm font-bold text-[#0D1526] mb-1.5"
               >
-                학번 <span className="text-rose-600">*</span>
+                학번 <span className="text-[#304D73]">*</span>
               </label>
               <input
                 id="student-id"
                 type="text"
                 required
+                maxLength={MAX_STUDENT_INFO_LENGTH}
                 value={studentId}
                 onChange={(e) => {
-                  onChangeStudentInfo(studentName, e.target.value);
+                  onChangeStudentInfo(
+                    studentName,
+                    e.target.value,
+                    studentDepartment
+                  );
                   if (infoError) setInfoError(null);
                 }}
                 placeholder="예: 20260101"
-                className="w-full px-4 py-3 rounded-xl bg-[#FAF8F3] border border-[#D8D0C0] text-sm text-[#172033] placeholder:text-slate-400 focus:outline-none focus:border-[#142447] focus:ring-2 focus:ring-[#C8962E]/30"
+                className="w-full px-4 py-3 rounded-xl bg-neutral-50 border border-neutral-300 text-sm text-[#1A1A1A] placeholder:text-neutral-400 focus:outline-none focus:border-[#304D73] focus:ring-2 focus:ring-[#304D73]/20"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="student-department"
+                className="block text-sm font-bold text-[#0D1526] mb-1.5"
+              >
+                학과 <span className="text-[#304D73]">*</span>
+              </label>
+              <input
+                id="student-department"
+                type="text"
+                required
+                maxLength={MAX_STUDENT_INFO_LENGTH}
+                value={studentDepartment}
+                onChange={(e) => {
+                  onChangeStudentInfo(studentName, studentId, e.target.value);
+                  if (infoError) setInfoError(null);
+                }}
+                placeholder="예: 건축학과"
+                className="w-full px-4 py-3 rounded-xl bg-neutral-50 border border-neutral-300 text-sm text-[#1A1A1A] placeholder:text-neutral-400 focus:outline-none focus:border-[#304D73] focus:ring-2 focus:ring-[#304D73]/20"
               />
             </div>
           </div>
@@ -255,7 +345,7 @@ export default function QuizView({
           <div className="pt-1 flex justify-end">
             <button
               type="submit"
-              className="w-full sm:w-auto px-7 py-3 rounded-xl bg-[#142447] text-[#F5C451] hover:bg-[#1F3566] text-sm sm:text-base font-bold transition-colors shadow-sm cursor-pointer border border-[#C8962E]/40"
+              className="w-full sm:w-auto px-7 py-3 rounded-xl bg-[#304D73] text-white hover:bg-[#0D1526] text-sm sm:text-base font-bold transition-colors shadow-xs cursor-pointer"
             >
               퀴즈 시작하기 →
             </button>
@@ -263,34 +353,38 @@ export default function QuizView({
         </form>
       ) : (
         <>
-          {/* [3. 결과 화면 디자인] Centered dignified celebratory score card */}
+          {/* [결과 화면] Calm Monochrome + Point Accent Result Card */}
           {gradeResult && (
-            <div className="rounded-2xl bg-white border-2 border-[#C8962E] shadow-md overflow-hidden">
-              {/* Top Navy/Gold Ribbon */}
-              <div className="bg-gradient-to-r from-[#142447] via-[#1C3261] to-[#142447] px-6 py-4 text-center border-b border-[#C8962E]/50">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C8962E] text-[#142447] text-xs font-bold">
-                  <span aria-hidden="true">★</span>
+            <div className="rounded-2xl bg-white border-2 border-[#304D73] shadow-sm overflow-hidden">
+              {/* Top Ink Ribbon */}
+              <div className="bg-[#0D1526] px-6 py-4 text-center border-b border-[#304D73]">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#304D73] text-white text-xs font-bold">
+                  <span aria-hidden="true">✓</span>
                   <span>03 학습 완료 · 채점 결과표</span>
                 </span>
-                <p className="text-sm text-slate-200 mt-2">
+                <p className="text-sm text-neutral-300 mt-2">
                   <strong className="text-white">
                     {gradeResult.studentName}
                   </strong>{" "}
-                  ({gradeResult.studentId}) 님의 평가 결과입니다.
+                  ({gradeResult.studentId}
+                  {gradeResult.studentDepartment
+                    ? ` · ${gradeResult.studentDepartment}`
+                    : ""}
+                  ) 님의 평가 결과입니다.
                 </p>
               </div>
 
               {/* Centered Big Score & Counts */}
-              <div className="px-6 py-8 sm:py-10 text-center bg-gradient-to-b from-[#FAF8F3] to-white space-y-6">
+              <div className="px-6 py-8 sm:py-10 text-center bg-gradient-to-b from-neutral-50 to-white space-y-6">
                 <div>
-                  <div className="text-xs font-bold tracking-widest uppercase text-[#8E6514] mb-2">
+                  <div className="text-xs font-bold tracking-widest uppercase text-[#304D73] mb-2">
                     TOTAL SCORE
                   </div>
                   <div className="inline-flex items-baseline justify-center gap-2">
-                    <span className="text-5xl sm:text-6xl font-extrabold text-[#142447] tracking-tight">
+                    <span className="text-5xl sm:text-6xl font-extrabold text-[#0D1526] tracking-tight">
                       {gradeResult.totalScore}점
                     </span>
-                    <span className="text-lg sm:text-xl font-semibold text-slate-500">
+                    <span className="text-lg sm:text-xl font-semibold text-neutral-500">
                       / {gradeResult.maxScore}점 만점
                     </span>
                   </div>
@@ -307,11 +401,11 @@ export default function QuizView({
                 </div>
 
                 {/* Overall Score Feedback */}
-                <div className="max-w-xl mx-auto rounded-2xl bg-[#FBF4E2] border border-[#E7CE91] px-5 py-4">
-                  <div className="text-[11px] font-bold text-[#8E6514] mb-1">
+                <div className="max-w-xl mx-auto rounded-2xl bg-[#304D73]/5 border border-[#8D9CA6]/50 px-5 py-4">
+                  <div className="text-[11px] font-bold text-[#304D73] mb-1">
                     종합 피드백
                   </div>
-                  <p className="text-base sm:text-lg font-bold text-[#142447] leading-relaxed">
+                  <p className="text-base sm:text-lg font-bold text-[#0D1526] leading-relaxed">
                     {gradeResult.overallFeedback}
                   </p>
                 </div>
@@ -322,8 +416,8 @@ export default function QuizView({
                     role="status"
                     className={`max-w-xl mx-auto rounded-xl px-4 py-3 text-sm font-semibold border ${
                       gradeResult.saved
-                        ? "bg-emerald-50 border-emerald-200 text-emerald-900"
-                        : "bg-amber-50 border-amber-300 text-amber-950"
+                        ? "bg-neutral-100 border-[#8D9CA6] text-[#0D1526]"
+                        : "bg-rose-50 border-rose-300 text-rose-900"
                     }`}
                   >
                     {gradeResult.saved
@@ -338,7 +432,7 @@ export default function QuizView({
                     <button
                       type="button"
                       onClick={onScrollToConcepts}
-                      className="px-4 py-2.5 rounded-xl bg-white border border-[#D4CCB8] text-[#142447] hover:bg-[#F2EFE7] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                      className="px-4 py-2.5 rounded-xl bg-white border border-neutral-300 text-[#0D1526] hover:bg-neutral-100 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                     >
                       ↑ 개념 설명 다시 보기
                     </button>
@@ -349,7 +443,7 @@ export default function QuizView({
                       setSubmitError(null);
                       onResetQuiz();
                     }}
-                    className="px-6 py-2.5 rounded-xl bg-[#142447] text-[#F5C451] hover:bg-[#1F3566] text-sm font-bold transition-colors cursor-pointer shadow-sm border border-[#C8962E]/40"
+                    className="px-6 py-2.5 rounded-xl bg-[#304D73] text-white hover:bg-[#0D1526] text-sm font-bold transition-colors cursor-pointer shadow-xs"
                   >
                     다시 풀기 ↺
                   </button>
@@ -358,7 +452,7 @@ export default function QuizView({
             </div>
           )}
 
-          {/* [3. 퀴즈 화면] 5 Question Cards */}
+          {/* [퀴즈 화면] 5 Question Cards */}
           <div className="space-y-5">
             {questions.map((q) => {
               const selectedChoice = answers[q.id];
@@ -367,22 +461,22 @@ export default function QuizView({
 
               const cardBorderClass = isGraded
                 ? qResult?.isCorrect
-                  ? "border-2 border-emerald-500 bg-emerald-50/20"
-                  : "border-2 border-rose-500 bg-rose-50/20"
-                : "border border-[#E5DFD2] bg-white";
+                  ? "border-2 border-emerald-500 bg-emerald-50/15"
+                  : "border-2 border-rose-500 bg-rose-50/15"
+                : "border border-neutral-200 bg-white";
 
               return (
                 <div
                   key={q.id}
-                  className={`rounded-2xl p-5 sm:p-7 shadow-sm space-y-4 transition-colors ${cardBorderClass}`}
+                  className={`rounded-2xl p-5 sm:p-7 shadow-xs space-y-4 transition-colors ${cardBorderClass}`}
                 >
                   {/* Question Header */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-md bg-[#142447] text-[#F5C451] text-xs font-bold">
+                      <span className="px-2.5 py-1 rounded-md bg-[#0D1526] text-white text-xs font-bold">
                         Q{q.number}
                       </span>
-                      <span className="text-xs font-semibold text-slate-500">
+                      <span className="text-xs font-semibold text-neutral-500">
                         배점 {q.points}점
                       </span>
                     </div>
@@ -403,8 +497,8 @@ export default function QuizView({
                       <span
                         className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
                           selectedChoice
-                            ? "bg-[#FBF4E2] text-[#8E6514] border border-[#E7CE91]"
-                            : "bg-[#F2EFE7] text-slate-500"
+                            ? "bg-[#304D73]/10 text-[#304D73] border border-[#8D9CA6]/50"
+                            : "bg-neutral-100 text-neutral-500"
                         }`}
                       >
                         {selectedChoice ? `${selectedChoice} 선택됨` : "미응답"}
@@ -413,11 +507,11 @@ export default function QuizView({
                   </div>
 
                   {/* Question Text */}
-                  <h3 className="text-base sm:text-lg font-bold text-[#142447] leading-snug">
+                  <h3 className="text-base sm:text-lg font-bold text-[#0D1526] leading-snug">
                     {q.question}
                   </h3>
 
-                  {/* Dark Code Box (font-mono, read-only for quiz) */}
+                  {/* Dark Code Box */}
                   {q.code && <CodeBox code={q.code} title={`Q${q.number} 코드`} />}
 
                   {/* A, B, C Radio Options */}
@@ -432,7 +526,7 @@ export default function QuizView({
                         qResult && qResult.correctAnswer === choice.key;
 
                       let optionStyle =
-                        "bg-[#FAF8F3] border-[#E0D8C8] text-[#172033] hover:border-[#142447]";
+                        "bg-neutral-50 border-neutral-200 text-[#1A1A1A] hover:border-[#304D73]";
 
                       if (isGraded && qResult) {
                         if (qResult.isCorrect && isSelected) {
@@ -446,11 +540,11 @@ export default function QuizView({
                             "bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold";
                         } else {
                           optionStyle =
-                            "bg-white/70 border-[#EAE3D5] text-slate-500";
+                            "bg-white border-neutral-200 text-neutral-400";
                         }
                       } else if (isSelected) {
                         optionStyle =
-                          "bg-[#FBF4E2] border-[#C8962E] text-[#142447] font-semibold shadow-xs";
+                          "bg-[#304D73]/8 border-[#304D73] text-[#0D1526] font-semibold shadow-xs";
                       }
 
                       return (
@@ -466,9 +560,9 @@ export default function QuizView({
                             value={choice.key}
                             checked={isSelected}
                             onChange={() => onSelectAnswer(q.id, choice.key)}
-                            className="w-4 h-4 accent-[#142447] shrink-0"
+                            className="w-4 h-4 accent-[#304D73] shrink-0"
                           />
-                          <span className="w-6 h-6 rounded-full bg-white border border-[#D4CCB8] text-[#142447] text-xs font-bold flex items-center justify-center shrink-0">
+                          <span className="w-6 h-6 rounded-full bg-white border border-neutral-300 text-[#0D1526] text-xs font-bold flex items-center justify-center shrink-0">
                             {choice.key}
                           </span>
                           <span className="leading-snug">{choice.text}</span>
@@ -477,7 +571,7 @@ export default function QuizView({
                     })}
                   </fieldset>
 
-                  {/* [1. 문항별 피드백] Under each question */}
+                  {/* [문항별 자동 칭찬/응원 피드백] */}
                   {isGraded && qResult && (
                     <div
                       className={`rounded-xl p-4 text-sm leading-relaxed border space-y-1.5 ${
@@ -523,8 +617,99 @@ export default function QuizView({
             })}
           </div>
 
+          {/* [웹앱 학습 후기] Below 5 MCQs, above submit button */}
+          <div className="bg-white rounded-2xl border border-neutral-200 p-5 sm:p-7 shadow-xs space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-4">
+              <div>
+                <span className="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-[#304D73]/10 text-[#304D73] border border-[#8D9CA6]/40 mb-1.5">
+                  응시자 의견 (선택)
+                </span>
+                <h3 className="text-lg sm:text-xl font-bold text-[#0D1526]">
+                  웹앱 학습 후기
+                </h3>
+                <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">
+                  작성하지 않아도 답안 제출이 가능하며, 남겨 주시면 수업 개선에
+                  참고합니다.
+                </p>
+              </div>
+              {gradeResult && (
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-neutral-100 text-[#304D73] border border-[#8D9CA6]/50">
+                  제출 완료된 후기
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label
+                    htmlFor="evaluation-comment-1"
+                    className="text-sm font-bold text-[#0D1526]"
+                  >
+                    학습 콘텐츠에 대한 평가{" "}
+                    <span className="text-xs font-normal text-neutral-500">
+                      (선택)
+                    </span>
+                  </label>
+                  <span className="text-xs text-neutral-500 font-mono">
+                    {evaluationComment1.length} / {MAX_COMMENT_LENGTH}자
+                  </span>
+                </div>
+                <textarea
+                  id="evaluation-comment-1"
+                  rows={3}
+                  disabled={Boolean(gradeResult)}
+                  maxLength={MAX_COMMENT_LENGTH}
+                  value={evaluationComment1}
+                  onChange={(e) => {
+                    onChangeEvaluationComments(
+                      e.target.value,
+                      evaluationComment2
+                    );
+                    if (submitError) setSubmitError(null);
+                  }}
+                  placeholder="함수 개념 설명, 시각화, 예제 등에서 좋았던 점을 작성해 주세요."
+                  className="w-full px-4 py-3 rounded-xl bg-neutral-50 border border-neutral-300 text-sm text-[#1A1A1A] placeholder:text-neutral-400 focus:outline-none focus:border-[#304D73] focus:ring-2 focus:ring-[#304D73]/20 disabled:opacity-75 disabled:cursor-default resize-y"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label
+                    htmlFor="evaluation-comment-2"
+                    className="text-sm font-bold text-[#0D1526]"
+                  >
+                    디자인 및 사용성에 대한 평가{" "}
+                    <span className="text-xs font-normal text-neutral-500">
+                      (선택)
+                    </span>
+                  </label>
+                  <span className="text-xs text-neutral-500 font-mono">
+                    {evaluationComment2.length} / {MAX_COMMENT_LENGTH}자
+                  </span>
+                </div>
+                <textarea
+                  id="evaluation-comment-2"
+                  rows={3}
+                  disabled={Boolean(gradeResult)}
+                  maxLength={MAX_COMMENT_LENGTH}
+                  value={evaluationComment2}
+                  onChange={(e) => {
+                    onChangeEvaluationComments(
+                      evaluationComment1,
+                      e.target.value
+                    );
+                    if (submitError) setSubmitError(null);
+                  }}
+                  placeholder="웹앱의 디자인, 화면 구성, 사용 편의성 등에서 좋았던 점을 작성해 주세요."
+                  className="w-full px-4 py-3 rounded-xl bg-neutral-50 border border-neutral-300 text-sm text-[#1A1A1A] placeholder:text-neutral-400 focus:outline-none focus:border-[#304D73] focus:ring-2 focus:ring-[#304D73]/20 disabled:opacity-75 disabled:cursor-default resize-y"
+                />
+              </div>
+            </div>
+          </div>
+
           {/* Submit / Reset Footer */}
-          <div className="bg-white rounded-2xl border border-[#E5DFD2] p-5 sm:p-6 shadow-sm space-y-4">
+          <div className="bg-white rounded-2xl border border-neutral-200 p-5 sm:p-6 shadow-xs space-y-4">
             {submitError && (
               <div
                 role="alert"
@@ -536,28 +721,38 @@ export default function QuizView({
 
             {!gradeResult ? (
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="text-sm text-slate-600 text-center sm:text-left">
+                <div className="text-sm text-neutral-600 text-center sm:text-left">
                   현재{" "}
-                  <strong className="text-[#142447]">
+                  <strong className="text-[#0D1526]">
                     {answeredCount} / {questions.length}문항
                   </strong>
                   을 선택했습니다.{" "}
-                  {!allAnswered && (
-                    <span className="text-[#8E6514] font-medium">
+                  {!allAnswered ? (
+                    <span className="text-[#304D73] font-medium">
                       모든 문제에 답해야 제출할 수 있어요.
+                    </span>
+                  ) : !commentsLengthValid ? (
+                    <span className="text-rose-700 font-medium">
+                      웹앱 학습 후기는 각 500자 이하로 작성해 주세요.
+                    </span>
+                  ) : (
+                    <span className="text-[#304D73] font-semibold">
+                      제출할 준비가 완료되었습니다!
                     </span>
                   )}
                 </div>
 
                 <div className="flex items-center gap-2.5 w-full sm:w-auto">
-                  {answeredCount > 0 && (
+                  {(answeredCount > 0 ||
+                    evaluationComment1.length > 0 ||
+                    evaluationComment2.length > 0) && (
                     <button
                       type="button"
                       onClick={() => {
                         setSubmitError(null);
                         onResetQuiz();
                       }}
-                      className="px-4 py-3 rounded-xl border border-[#D4CCB8] bg-[#FAF8F3] text-[#142447] hover:bg-[#F2EFE7] text-sm font-semibold transition-colors cursor-pointer"
+                      className="px-4 py-3 rounded-xl border border-neutral-300 bg-neutral-50 text-[#0D1526] hover:bg-neutral-100 text-sm font-semibold transition-colors cursor-pointer"
                     >
                       다시 풀기
                     </button>
@@ -565,11 +760,11 @@ export default function QuizView({
                   <button
                     type="button"
                     onClick={handleGradeSubmit}
-                    disabled={!allAnswered || isSubmitting}
+                    disabled={!canSubmit || isSubmitting}
                     className={`flex-1 sm:flex-none px-7 py-3 rounded-xl text-sm sm:text-base font-bold transition-all ${
-                      allAnswered && !isSubmitting
-                        ? "bg-[#142447] text-[#F5C451] hover:bg-[#1F3566] shadow-md cursor-pointer border border-[#C8962E]/40"
-                        : "bg-slate-200 text-slate-500 cursor-not-allowed"
+                      canSubmit && !isSubmitting
+                        ? "bg-[#304D73] text-white hover:bg-[#0D1526] shadow-sm cursor-pointer"
+                        : "bg-neutral-200 text-neutral-500 cursor-not-allowed"
                     }`}
                   >
                     {isSubmitting ? "채점 중..." : "답안 제출 및 채점하기"}
@@ -578,7 +773,7 @@ export default function QuizView({
               </div>
             ) : (
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="text-sm font-medium text-[#142447]">
+                <div className="text-sm font-medium text-[#0D1526]">
                   결과가 유지되고 있습니다. 다시 도전하려면{" "}
                   <strong>[다시 풀기]</strong>를 눌러 주세요.
                 </div>
@@ -588,7 +783,7 @@ export default function QuizView({
                     setSubmitError(null);
                     onResetQuiz();
                   }}
-                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#C8962E] text-[#142447] hover:bg-[#dfb046] text-sm font-bold transition-colors cursor-pointer shadow-sm"
+                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#304D73] text-white hover:bg-[#0D1526] text-sm font-bold transition-colors cursor-pointer shadow-xs"
                 >
                   다시 풀기 ↺
                 </button>

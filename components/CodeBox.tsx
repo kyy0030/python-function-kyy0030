@@ -63,7 +63,7 @@ function highlightPythonLine(line: string): React.ReactNode[] {
     // Comment
     if (line[i] === "#") {
       nodes.push(
-        <span key={key++} className="text-slate-400 italic">
+        <span key={key++} className="text-neutral-500 italic">
           {line.slice(i)}
         </span>
       );
@@ -89,7 +89,7 @@ function highlightPythonLine(line: string): React.ReactNode[] {
         j++;
       }
       nodes.push(
-        <span key={key++} className="text-emerald-300">
+        <span key={key++} className="text-[#B6C7D6]">
           {line.slice(i, j)}
         </span>
       );
@@ -112,7 +112,7 @@ function highlightPythonLine(line: string): React.ReactNode[] {
         j++;
       }
       nodes.push(
-        <span key={key++} className="text-emerald-300">
+        <span key={key++} className="text-[#B6C7D6]">
           {line.slice(i, j)}
         </span>
       );
@@ -125,7 +125,7 @@ function highlightPythonLine(line: string): React.ReactNode[] {
       let j = i;
       while (j < line.length && /[0-9._]/.test(line[j])) j++;
       nodes.push(
-        <span key={key++} className="text-orange-300">
+        <span key={key++} className="text-neutral-200 font-semibold">
           {line.slice(i, j)}
         </span>
       );
@@ -144,31 +144,31 @@ function highlightPythonLine(line: string): React.ReactNode[] {
 
       if (KEYWORDS.has(word)) {
         nodes.push(
-          <span key={key++} className="text-[#F5C451] font-semibold">
+          <span key={key++} className="text-[#8FB0D9] font-semibold">
             {word}
           </span>
         );
       } else if (isDefName) {
         nodes.push(
-          <span key={key++} className="text-sky-300 font-semibold">
+          <span key={key++} className="text-white font-semibold underline decoration-[#304D73] underline-offset-4">
             {word}
           </span>
         );
       } else if (BUILTINS.has(word) && isCall) {
         nodes.push(
-          <span key={key++} className="text-cyan-300">
+          <span key={key++} className="text-[#9DB2C4]">
             {word}
           </span>
         );
       } else if (isCall) {
         nodes.push(
-          <span key={key++} className="text-sky-200">
+          <span key={key++} className="text-neutral-100">
             {word}
           </span>
         );
       } else {
         nodes.push(
-          <span key={key++} className="text-slate-100">
+          <span key={key++} className="text-neutral-200">
             {word}
           </span>
         );
@@ -188,7 +188,7 @@ function highlightPythonLine(line: string): React.ReactNode[] {
       j++;
     }
     nodes.push(
-      <span key={key++} className="text-slate-300">
+      <span key={key++} className="text-neutral-400">
         {line.slice(i, j)}
       </span>
     );
@@ -232,7 +232,7 @@ export default function CodeBox({
       ? "border-rose-500/40"
       : variant === "good"
         ? "border-emerald-500/40"
-        : "border-[#24324D]";
+        : "border-neutral-800";
 
   const badgeText =
     variant === "bad"
@@ -246,19 +246,19 @@ export default function CodeBox({
       ? "bg-rose-500/20 text-rose-300 border-rose-400/30"
       : variant === "good"
         ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/30"
-        : "bg-[#C8962E]/15 text-[#F5C451] border-[#C8962E]/30";
+        : "bg-[#304D73]/40 text-[#F2F2F2] border-[#8D9CA6]/40";
 
   return (
     <div
-      className={`rounded-xl overflow-hidden bg-[#0F172A] border ${borderTone} shadow-md`}
+      className={`rounded-xl overflow-hidden bg-[#14161A] border ${borderTone} shadow-sm`}
     >
       {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#162036] border-b border-[#24324D]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#1C1F26] border-b border-neutral-800">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-300/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+            <span className="w-2.5 h-2.5 rounded-full bg-neutral-600" />
+            <span className="w-2.5 h-2.5 rounded-full bg-neutral-500" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#304D73]" />
           </div>
           <span
             className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${badgeStyle}`}
@@ -266,7 +266,7 @@ export default function CodeBox({
             {badgeText}
           </span>
           {title && (
-            <span className="text-xs sm:text-sm font-medium text-slate-200 truncate">
+            <span className="text-xs sm:text-sm font-medium text-neutral-200 truncate">
               {title}
             </span>
           )}
@@ -277,7 +277,7 @@ export default function CodeBox({
             <button
               type="button"
               onClick={handleRunInline}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#C8962E] text-[#0F172A] hover:bg-[#dfb046] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#304D73] text-white hover:bg-[#3B5E8C] transition-colors cursor-pointer"
             >
               <span>▶</span>
               <span>실행하기</span>
@@ -287,7 +287,7 @@ export default function CodeBox({
             <button
               type="button"
               onClick={() => onOpenInPlayground(code)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-[#1F3566] text-slate-100 hover:bg-[#2A4685] border border-slate-600/50 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-white/10 text-neutral-100 hover:bg-white/20 border border-white/15 transition-colors cursor-pointer"
             >
               <span>실습실로 열기</span>
             </button>
@@ -295,7 +295,7 @@ export default function CodeBox({
           <button
             type="button"
             onClick={handleCopy}
-            className="px-2.5 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-700/60 transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-md text-xs font-medium text-neutral-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             {copied ? "복사됨 ✓" : "복사"}
           </button>
@@ -308,10 +308,10 @@ export default function CodeBox({
           <tbody>
             {lines.map((line, idx) => (
               <tr key={idx}>
-                <td className="select-none pr-4 text-right text-slate-500 text-xs w-7 align-top">
+                <td className="select-none pr-4 text-right text-neutral-600 text-xs w-7 align-top">
                   {idx + 1}
                 </td>
-                <td className="whitespace-pre text-slate-100">
+                <td className="whitespace-pre text-neutral-100">
                   {highlightPythonLine(line)}
                 </td>
               </tr>
@@ -322,27 +322,27 @@ export default function CodeBox({
 
       {/* Caption or Live / Expected Output */}
       {(caption || liveResult || expectedOutput) && (
-        <div className="border-t border-[#24324D] bg-[#0B1221] px-4 py-3 text-xs sm:text-[13px]">
+        <div className="border-t border-neutral-800 bg-[#0F1115] px-4 py-3 text-xs sm:text-[13px]">
           {caption && (
-            <p className="text-slate-300 mb-2 leading-relaxed">{caption}</p>
+            <p className="text-neutral-300 mb-2 leading-relaxed">{caption}</p>
           )}
 
           {liveResult ? (
-            <div className="rounded-lg bg-[#070C17] border border-[#2C3E60] p-3">
+            <div className="rounded-lg bg-[#090B0E] border border-[#304D73]/60 p-3">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#F5C451]">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8D9CA6]">
                   실시간 실행 결과
                 </span>
                 <button
                   type="button"
                   onClick={() => setLiveResult(null)}
-                  className="text-[11px] text-slate-400 hover:text-slate-200 cursor-pointer"
+                  className="text-[11px] text-neutral-400 hover:text-neutral-200 cursor-pointer"
                 >
                   닫기
                 </button>
               </div>
               {liveResult.output.length > 0 && (
-                <pre className="font-mono text-emerald-300 whitespace-pre-wrap leading-relaxed">
+                <pre className="font-mono text-[#F2F2F2] whitespace-pre-wrap leading-relaxed">
                   {liveResult.output.join("\n")}
                 </pre>
               )}
@@ -352,18 +352,18 @@ export default function CodeBox({
                 </p>
               )}
               {liveResult.success && liveResult.output.length === 0 && (
-                <p className="font-mono text-slate-400">
+                <p className="font-mono text-neutral-400">
                   (출력된 내용이 없습니다)
                 </p>
               )}
             </div>
           ) : (
             expectedOutput && (
-              <div className="rounded-lg bg-[#080E1B] border border-[#1E2B45] p-3">
-                <span className="block text-[11px] font-semibold text-slate-400 mb-1">
+              <div className="rounded-lg bg-[#0B0D11] border border-neutral-800 p-3">
+                <span className="block text-[11px] font-semibold text-[#8D9CA6] mb-1">
                   예상 출력 결과
                 </span>
-                <pre className="font-mono text-slate-200 whitespace-pre-wrap leading-relaxed">
+                <pre className="font-mono text-neutral-200 whitespace-pre-wrap leading-relaxed">
                   {expectedOutput}
                 </pre>
               </div>

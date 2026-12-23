@@ -16,8 +16,11 @@ import PlaygroundView from "./PlaygroundView";
 interface QuizSessionState {
   studentName: string;
   studentId: string;
+  studentDepartment: string;
   quizStarted: boolean;
   answers: Partial<Record<PublicQuizQuestion["id"], ChoiceKey>>;
+  evaluationComment1: string;
+  evaluationComment2: string;
   gradeResult: QuizGradeResponse | null;
 }
 
@@ -27,8 +30,11 @@ const STORAGE_EVENT = "python-func-classroom:session-event";
 const EMPTY_SESSION: QuizSessionState = {
   studentName: "",
   studentId: "",
+  studentDepartment: "",
   quizStarted: false,
   answers: {},
+  evaluationComment1: "",
+  evaluationComment2: "",
   gradeResult: null,
 };
 
@@ -55,19 +61,37 @@ function getSessionSnapshot(): QuizSessionState {
     }
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === "object") {
+      const studentDepartment =
+        typeof parsed.studentDepartment === "string"
+          ? parsed.studentDepartment
+          : "";
+      const gradeResult =
+        parsed.gradeResult && typeof parsed.gradeResult === "object"
+          ? (parsed.gradeResult as QuizGradeResponse)
+          : null;
+      const quizStarted =
+        Boolean(parsed.quizStarted) &&
+        (studentDepartment.trim().length > 0 || gradeResult !== null);
+
       cachedSession = {
         studentName:
           typeof parsed.studentName === "string" ? parsed.studentName : "",
         studentId: typeof parsed.studentId === "string" ? parsed.studentId : "",
-        quizStarted: Boolean(parsed.quizStarted),
+        studentDepartment,
+        quizStarted,
         answers:
           parsed.answers && typeof parsed.answers === "object"
             ? parsed.answers
             : {},
-        gradeResult:
-          parsed.gradeResult && typeof parsed.gradeResult === "object"
-            ? (parsed.gradeResult as QuizGradeResponse)
-            : null,
+        evaluationComment1:
+          typeof parsed.evaluationComment1 === "string"
+            ? parsed.evaluationComment1
+            : "",
+        evaluationComment2:
+          typeof parsed.evaluationComment2 === "string"
+            ? parsed.evaluationComment2
+            : "",
+        gradeResult,
       };
       return cachedSession;
     }
@@ -99,7 +123,16 @@ export default function ClassroomApp() {
     () => EMPTY_SESSION
   );
 
-  const { studentName, studentId, quizStarted, answers, gradeResult } = session;
+  const {
+    studentName,
+    studentId,
+    studentDepartment,
+    quizStarted,
+    answers,
+    evaluationComment1,
+    evaluationComment2,
+    gradeResult,
+  } = session;
 
   const answeredCount = PUBLIC_QUIZ_QUESTIONS.filter(
     (q) => answers[q.id] !== undefined
@@ -163,6 +196,8 @@ export default function ClassroomApp() {
     writeSession({
       ...session,
       answers: {},
+      evaluationComment1: "",
+      evaluationComment2: "",
       gradeResult: null,
     });
     scrollToElement("quiz-section");
@@ -175,7 +210,7 @@ export default function ClassroomApp() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#172033]">
+    <div className="min-h-screen flex flex-col bg-[#F2F2F2] text-[#1A1A1A]">
       <Header
         activeSection={activeView}
         onNavigate={handleNavigate}
@@ -193,7 +228,7 @@ export default function ClassroomApp() {
                 setActiveView("learn");
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
-              className="px-4 py-2 rounded-xl bg-white border border-[#DED6C4] text-xs sm:text-sm font-semibold text-[#142447] hover:bg-[#F2EFE7] transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-white border border-neutral-300 text-xs sm:text-sm font-semibold text-[#0D1526] hover:bg-neutral-100 transition-colors cursor-pointer"
             >
               ← 파이썬 함수 교실로 돌아가기
             </button>
@@ -205,10 +240,10 @@ export default function ClassroomApp() {
         </main>
       ) : (
         <>
-          {/* [2. 첫 화면] Hero Section */}
-          <section className="bg-gradient-to-b from-[#142447] via-[#192D58] to-[#142447] text-white border-b-4 border-[#C8962E]">
+          {/* Hero Section (Monochrome dark ink base + #304D73 / #8D9CA6 point accents) */}
+          <section className="bg-[#0D1526] text-white border-b-2 border-[#304D73]">
             <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 text-center space-y-5">
-              <p className="text-[11px] sm:text-xs font-bold tracking-[0.26em] uppercase text-[#F5C451]">
+              <p className="text-[11px] sm:text-xs font-bold tracking-[0.26em] uppercase text-[#8D9CA6]">
                 PYTHON FUNCTION CLASSROOM
               </p>
 
@@ -216,7 +251,7 @@ export default function ClassroomApp() {
                 파이썬 함수 교실
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-200 max-w-xl mx-auto leading-relaxed">
+              <p className="text-base sm:text-lg text-neutral-300 max-w-xl mx-auto leading-relaxed">
                 함수의 개념부터 호출과 반환까지 쉽게 배워 봅시다.
               </p>
 
@@ -239,22 +274,22 @@ export default function ClassroomApp() {
                         }}
                         className={`rounded-2xl p-3 sm:p-4 border text-left transition-all cursor-pointer ${
                           isActive
-                            ? "bg-[#C8962E] text-[#142447] border-[#F5D37E] shadow-md"
+                            ? "bg-[#304D73] text-white border-[#8D9CA6] shadow-md"
                             : isDone
-                              ? "bg-[#1F3566] text-white border-[#C8962E]/70"
-                              : "bg-[#0F1B36]/80 text-slate-200 border-white/15 hover:border-[#C8962E]/50"
+                              ? "bg-white/10 text-white border-[#8D9CA6]/60"
+                              : "bg-white/[0.04] text-neutral-300 border-white/10 hover:border-[#8D9CA6]/50"
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1">
                           <span
                             className={`font-mono text-xs sm:text-sm font-bold ${
-                              isActive ? "text-[#142447]" : "text-[#F5C451]"
+                              isActive ? "text-[#F2F2F2]" : "text-[#8D9CA6]"
                             }`}
                           >
                             {step.num}
                           </span>
                           {isDone && (
-                            <span className="text-xs font-bold text-[#F5C451]">
+                            <span className="text-xs font-bold text-[#F2F2F2]">
                               ✓
                             </span>
                           )}
@@ -272,29 +307,29 @@ export default function ClassroomApp() {
 
           {/* Main Single-Page Learning Flow */}
           <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
-            {/* [3. 함수 개념 설명] 5 Cards */}
+            {/* 7 Concept Cards */}
             <ConceptCards
               cards={CONCEPT_CARDS}
               onOpenInPlayground={handleOpenInPlayground}
             />
 
-            {/* [4. 학습 마무리] Wrap-up & 5문제 도전하기 CTA */}
-            <section className="bg-white rounded-2xl border-2 border-[#C8962E]/60 p-6 sm:p-9 shadow-sm text-center space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FBF4E2] border border-[#E7CE91] text-[#8E6514] text-xs font-bold">
+            {/* Wrap-up & 5문제 도전하기 CTA */}
+            <section className="bg-white rounded-2xl border border-neutral-300 p-6 sm:p-9 shadow-sm text-center space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#304D73]/10 border border-[#8D9CA6]/40 text-[#304D73] text-xs font-bold">
                 학습 마무리
               </div>
-              <h2 className="text-xl sm:text-2xl font-bold text-[#142447]">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#0D1526]">
                 이제 배운 내용을 확인해 볼까요?
               </h2>
-              <p className="text-sm sm:text-base text-slate-600 max-w-lg mx-auto">
-                다섯 가지 핵심 개념을 잘 이해했는지 바로 아래 퀴즈에서 점검해
+              <p className="text-sm sm:text-base text-neutral-600 max-w-lg mx-auto">
+                일곱 가지 핵심 개념을 잘 이해했는지 바로 아래 퀴즈에서 점검해
                 보세요.
               </p>
               <div className="pt-1">
                 <button
                   type="button"
                   onClick={handleChallengeQuiz}
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#142447] text-[#F5C451] hover:bg-[#1F3566] text-sm sm:text-base font-bold shadow-md transition-all cursor-pointer border border-[#C8962E]/40"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#304D73] text-white hover:bg-[#0D1526] text-sm sm:text-base font-bold shadow-sm transition-colors cursor-pointer"
                 >
                   <span>5문제 도전하기</span>
                   <span aria-hidden="true">↓</span>
@@ -307,14 +342,18 @@ export default function ClassroomApp() {
               questions={PUBLIC_QUIZ_QUESTIONS}
               studentName={studentName}
               studentId={studentId}
+              studentDepartment={studentDepartment}
               quizStarted={quizStarted}
               answers={answers}
+              evaluationComment1={evaluationComment1}
+              evaluationComment2={evaluationComment2}
               gradeResult={gradeResult}
-              onChangeStudentInfo={(name, id) => {
+              onChangeStudentInfo={(name, id, department) => {
                 writeSession({
                   ...session,
                   studentName: name,
                   studentId: id,
+                  studentDepartment: department,
                 });
               }}
               onStartQuiz={() => {
@@ -325,6 +364,14 @@ export default function ClassroomApp() {
                 setActiveView("quiz");
               }}
               onSelectAnswer={handleSelectAnswer}
+              onChangeEvaluationComments={(comment1, comment2) => {
+                if (gradeResult) return;
+                writeSession({
+                  ...session,
+                  evaluationComment1: comment1,
+                  evaluationComment2: comment2,
+                });
+              }}
               onSubmitSuccess={(result) => {
                 writeSession({
                   ...session,
@@ -345,26 +392,26 @@ export default function ClassroomApp() {
       )}
 
       {/* Footer */}
-      <footer className="bg-[#F2EFE7] border-t border-[#E2DAC8] py-6 mt-4">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+      <footer className="bg-white border-t border-neutral-200 py-6 mt-4">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-600">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-[#142447]">파이썬 함수 교실</span>
-            <span className="text-slate-400">|</span>
+            <span className="font-bold text-[#0D1526]">파이썬 함수 교실</span>
+            <span className="text-neutral-300">|</span>
             <span>초보자를 위한 무료 교육 플랫폼</span>
           </div>
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => handleNavigate("playground")}
-              className="hover:text-[#142447] font-medium cursor-pointer"
+              className="hover:text-[#304D73] font-medium cursor-pointer"
             >
               코드 실습 놀이터
             </button>
-            <span className="text-slate-300">·</span>
+            <span className="text-neutral-300">·</span>
             <button
               type="button"
               onClick={handleResetQuiz}
-              className="hover:text-rose-700 font-medium cursor-pointer"
+              className="hover:text-[#0D1526] font-medium cursor-pointer"
             >
               퀴즈 초기화
             </button>
